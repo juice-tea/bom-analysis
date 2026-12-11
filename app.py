@@ -93,7 +93,7 @@ with tabs[5]:
             st.divider()
             st.subheader(f'Parts in {cat}')
             
-            edit_data=cat_df[['item','part','description','process','cost','uom','total_qty','vendor']].copy()
+            edit_data=cat_df[['item','part','description','process','cost','uom','total_qty','vendor']].copy().reset_index(drop=True)
             edit_data['modified_cost']=edit_data.apply(lambda r:st.session_state.modified_costs.get((r['item'],r['part']),r['cost']),axis=1)
             edit_data['modified_process']=edit_data.apply(lambda r:st.session_state.modified_processes.get((r['item'],r['part']),r['process']),axis=1)
             
@@ -115,13 +115,14 @@ with tabs[5]:
             
             st.session_state.modified_costs={}
             st.session_state.modified_processes={}
-            for idx,row in edited_parts.iterrows():
-                orig_row=edit_data.iloc[idx]
+            for pos in range(len(edited_parts)):
+                orig_row=edit_data.iloc[pos]
+                edited_row=edited_parts.iloc[pos]
                 key=(orig_row['item'],orig_row['part'])
-                if row['modified_cost']!=orig_row['cost']:
-                    st.session_state.modified_costs[key]=row['modified_cost']
-                if row['modified_process']!=orig_row['process']:
-                    st.session_state.modified_processes[key]=row['modified_process']
+                if edited_row['modified_cost']!=orig_row['cost']:
+                    st.session_state.modified_costs[key]=edited_row['modified_cost']
+                if edited_row['modified_process']!=orig_row['process']:
+                    st.session_state.modified_processes[key]=edited_row['modified_process']
             
             original_total=cat_df.cost.sum()
             modified_rows=cat_df.copy()
